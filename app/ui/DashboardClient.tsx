@@ -7,7 +7,7 @@ import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Dropdown from "./Dropdown";
 import CopyToClipboardButton from "./CopyToClipboardButton";
-import { RefreshCw } from "lucide-react";
+import { Eye, EyeOff, RefreshCw } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { formatDate } from "../utils/format";
@@ -140,6 +140,7 @@ export default function DashboardClient({
   const [repoFilter, setRepoFilter] = useState("Todos");
   const [stateFilter, setStateFilter] = useState("open");
   const [selectedAlert, setSelectedAlert] = useState<any | null>(null);
+  const [hideRepoNames, setHideRepoNames] = useState<boolean>(false);
 
   const REPO_OPTIONS = [
     { value: "Todos", label: "Todos" },
@@ -162,6 +163,10 @@ export default function DashboardClient({
       document.body.style.overflow = "unset";
     };
   }, [selectedAlert]);
+
+  const toggleRepoNames = () => {
+    setHideRepoNames((prev) => !prev);
+  };
 
   // Filtrado reactivo
   const filteredAlerts = useMemo(() => {
@@ -232,6 +237,22 @@ export default function DashboardClient({
           <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
             <button
               type="button"
+              title={
+                hideRepoNames
+                  ? "Mostrar nombres de repos"
+                  : "Esconder nombres de repos"
+              }
+              onClick={() => toggleRepoNames()}
+              className="h-11 rounded-xl border border-zinc-700 bg-zinc-900 px-4 text-sm text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white cursor-pointer"
+            >
+              {hideRepoNames ? (
+                <EyeOff className="size-4 text-indigo-400" />
+              ) : (
+                <Eye className="size-4" />
+              )}
+            </button>
+            <button
+              type="button"
               title={isRefreshing ? "Actualizando..." : "Actualizar"}
               onClick={() => startRefreshing(() => router.refresh())}
               disabled={isRefreshing}
@@ -298,9 +319,13 @@ export default function DashboardClient({
                   >
                     <td className="p-5 col-span-10">
                       <div className="flex items-center gap-3 mb-0.5">
-                        <div className="font-mono text-xs text-indigo-400">
-                          {alert.repository}
-                        </div>
+                        {hideRepoNames ? (
+                          <div className="bg-indigo-700 h-3 w-36 rounded-sm"></div>
+                        ) : (
+                          <div className="font-mono text-xs text-indigo-400">
+                            {alert.repository}
+                          </div>
+                        )}
                         <div className="text-zinc-600">•</div>
                         <div className="font-mono text-sm font-semibold text-zinc-200">
                           {alert.security_vulnerability.package.name}
